@@ -24,6 +24,9 @@ function lev(a,b){
   return v[b.length];
 }
 
+// Cor de uma disciplina; as que saíram do horário ficam a cinzento.
+const colorOf=s=>COLORS[s]||"#DADDE3";
+
 /* ---------- calendário escolar ---------- */
 const LAST_DAY=TESTS[TESTS.length-1].d;
 const inBreak=s=>BREAKS.some(([a,b])=>s>=a&&s<=b);
@@ -42,10 +45,19 @@ const PLAN=PLAN_BASE.filter(p=>isStudyDay(p.d)&&!isTestDayOf(p.s,p.d));
 
 /* ---------- estado ---------- */
 function emptyState(today){
-  return {versao:1,inicio:today,sessoes:[],temas:[],recuperacoes:[],dispensadas:[],ultimaCopia:null};
+  return {versao:1,dados:DADOS_VERSAO,inicio:today,sessoes:[],temas:[],recuperacoes:[],dispensadas:[],ultimaCopia:null};
 }
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const pkey=(d,s)=>`${d}|${s}`;
+
+// Quando o horário muda, as sessões do plano novo anteriores à mudança não contam como falhadas,
+// e as recuperações marcadas para o futuro com o horário antigo saem.
+function adoptData(st,today){
+  if(st.dados===DADOS_VERSAO)return false;
+  if(st.inicio<today)st.inicio=today;
+  st.recuperacoes=st.recuperacoes.filter(r=>r.d<today);
+  st.dados=DADOS_VERSAO;return true;
+}
 
 /* ---------- plano e replaneamento ---------- */
 function planEntries(st){
@@ -139,10 +151,10 @@ function reviewPlan(st,t,today){
   }
   return etapas;
 }
-// Revisões a fazer hoje (inclui as que ficaram atrasadas).
+// Revisões a fazer hoje (inclui as que ficaram atrasadas), só de disciplinas do horário atual.
 function reviewsDue(st,today){
   const out=[];
-  for(const t of st.temas){
+  for(const t of st.temas.filter(x=>SUBJECTS.includes(x.s))){
     const e=reviewPlan(st,t,today);
     const spaced=e.find(x=>x.tipo!=="antes do teste"&&!x.feita);
     const pre=e.find(x=>x.tipo==="antes do teste");
@@ -170,7 +182,8 @@ function monthlyReport(st,ym){
   const [y,m]=ym.split("-").map(Number);
   const nxt=m===12?`${y+1}-01`:`${y}-${String(m+1).padStart(2,"0")}`;
   const inM=d=>d.startsWith(ym);
-  const linhas=SUBJECTS.map(s=>{
+  const extra=[...new Set(st.sessoes.filter(x=>inM(x.data)&&!SUBJECTS.includes(x.disciplina)).map(x=>x.disciplina))];
+  const linhas=[...SUBJECTS,...extra].map(s=>{
     const feitos=st.sessoes.filter(x=>x.disciplina===s&&inM(x.data)).reduce((a,x)=>a+x.minutos,0);
     const planeados=PLAN.filter(p=>p.s===s&&inM(p.d)).length*SESSION_MIN;
     return {s,feitos,planeados};

@@ -1,6 +1,6 @@
 // Guarda a app no aparelho para funcionar sem internet.
 // Ao mudar algum ficheiro, sobe a versão para os telemóveis receberem a atualização.
-const VERSAO="caderno-v2";
+const VERSAO="caderno-v3";
 const FICHEIROS=["./","index.html","estilo.css","dados.js","logica.js","app.js","ecras.js","manifest.webmanifest",
   "icones/icone-180.png","icones/icone-192.png","icones/icone-512.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(VERSAO).then(c=>c.addAll(FICHEIROS)).then(()=>self.skipWaiting()))});

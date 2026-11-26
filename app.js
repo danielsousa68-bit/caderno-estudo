@@ -7,7 +7,7 @@ const el=(tag,attrs={},...kids)=>{const n=document.createElement(tag);
     else if(k.startsWith("on"))n.addEventListener(k.slice(2),v);else if(v!==undefined&&v!==null&&v!==false)n.setAttribute(k,v===true?"":v)}
   for(const c of kids.flat()){if(c==null||c===false)continue;n.append(c.nodeType?c:document.createTextNode(String(c)))}return n};
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
-const dot=s=>el("i",{class:"sw",style:`background:${COLORS[s]}`});
+const dot=s=>el("i",{class:"sw",style:`background:${colorOf(s)}`});
 const UND={1:["Percebi bem","ok"],2:["Mais ou menos","warn"],3:["Ainda confuso","bad"]};
 let TODAY=iso(new Date());
 // Duas colunas em ecrã grande; no telemóvel as colunas desaparecem e fica tudo seguido, pela mesma ordem.
@@ -38,6 +38,7 @@ function go(v){
 document.querySelectorAll(".tabbar button").forEach(b=>b.addEventListener("click",()=>go(b.dataset.v)));
 function render(){
   $("#hoje-data").textContent=cap(fmtLong(TODAY));
+  $(".top h1 span").textContent=TURMA;
   ({hoje:renderHoje,cal:renderCal,reg:renderReg,tem:renderTemas,mais:renderMais})[ui.v]();
 }
 function openReg(data,disc){ui.reg={data,disc};go("reg")}
@@ -95,7 +96,7 @@ function renderHoje(){
   // Próximos testes
   const tc=el("div",{class:"card"},el("h2",{},"Próximos testes"));
   const up=upcomingTests(6);
-  tc.append(up.length?el("div",{class:"tests"},up.map(t=>el("button",{class:"test",style:`--c:${COLORS[t.s]}`,onclick:()=>{ui.sel=t.d;ui.month=null;go("cal")}},
+  tc.append(up.length?el("div",{class:"tests"},up.map(t=>el("button",{class:"test",style:`--c:${colorOf(t.s)}`,onclick:()=>{ui.sel=t.d;ui.month=null;go("cal")}},
     el("div",{class:"d"},`${fmtShort(t.d)} · ${t.h}`),el("div",{class:"n"},t.s),el("div",{class:"k"},inDays(t.d))))):el("p",{class:"muted"},"Não há mais testes este ano."));
   b.append(tc);
 
@@ -145,7 +146,7 @@ function renderCal(){
     const label=[fmtLong(s),...ts.map(t=>"teste de "+t.s),...ps.map(p=>`estudo ${isDone(st,s,p.s)?"feito":"planeado"}: ${p.s}`),...es.map(e=>e.t)].join("; ");
     g.append(el("button",{class:["day",out&&"out",wk&&"wk",inBreak(s)&&"brk",s===TODAY&&"today",s===ui.sel&&"sel"].filter(Boolean).join(" "),"aria-label":label,onclick:()=>{ui.sel=s;renderCal()}},
       el("span",{class:"dn"},d.getDate(),mins?el("span",{style:"float:right;color:var(--study)"},`${mins}′`):null),
-      ts.map(t=>el("span",{class:"pill t",style:`--c:${COLORS[t.s]}`},t.s)),
+      ts.map(t=>el("span",{class:"pill t",style:`--c:${colorOf(t.s)}`},t.s)),
       ps.map(p=>el("span",{class:"pill p"+(isDone(st,s,p.s)?" feito":"")},(p.tipo==="recuperacao"?"↺ ":"")+p.s)),
       extra.map(x=>el("span",{class:"pill p feito"},x.disciplina)),
       es.map(e=>el("span",{class:"pill e"},e.t))));

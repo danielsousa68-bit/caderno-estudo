@@ -213,7 +213,7 @@ function renderMais(){
     const f=file.files[0];if(!f)return;
     try{const o=JSON.parse(await f.text());const err=validateBackup(o);if(err){toast(err);return}
       if(!confirm(`Substituir os dados deste aparelho pela cópia (${o.sessoes.length} sessões, ${o.temas.length} temas)?`))return;
-      st=o;commit();toast("Cópia reposta.")}catch{toast("Não foi possível ler o ficheiro.")}
+      st=o;adoptData(st,TODAY);commit();toast("Cópia reposta.")}catch{toast("Não foi possível ler o ficheiro.")}
     finally{file.value=""}
   });
   b.append(el("div",{class:"card noprint"},el("h2",{},"Cópia de segurança"),
@@ -241,7 +241,7 @@ async function exportBackup(){
 }
 
 /* ---------- arranque ---------- */
-st=load();save();
+st=load();adoptData(st,TODAY);save();
 navigator.storage?.persist?.().catch(()=>{});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){const n=iso(new Date());if(n!==TODAY){TODAY=n;ui.sel=n;render()}}});
 render();

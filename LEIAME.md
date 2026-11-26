@@ -1,4 +1,4 @@
-# Caderno de Estudo 10.º T5
+# Caderno de Estudo 10.º H1
 
 App web instalável (PWA), em pt-PT, para portátil e telemóvel, que funciona sem internet. Os dados ficam no aparelho onde é usada e há cópia de segurança exportável (menu **Mais**).
 
@@ -14,7 +14,7 @@ App web instalável (PWA), em pt-PT, para portátil e telemóvel, que funciona s
 
 ## Regras
 
-- Horas de estudo: segunda e quarta 18:00–18:45, quinta 14:00–14:45.
+- Horas de estudo: segunda e quarta 18:00–18:45, quinta 15:30–16:15.
 - Sem sessões nas interrupções letivas (16/12–3/1, 20/3–4/4), nos feriados nem nos eventos escolares. Início e fim de período contam como dias de aulas normais.
 - Uma disciplina nunca tem sessão no dia do próprio teste.
 - Sessão falhada: a app propõe recuperá-la na hora de estudo seguinte que ainda não tenha essa disciplina, desde que seja antes do teste. Se houver várias falhadas, a do teste mais próximo fica com a primeira hora livre.
